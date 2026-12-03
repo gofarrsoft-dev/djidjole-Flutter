@@ -1,0 +1,58 @@
+{
+  "project_info": {
+    "project_number": "924661031904",
+    "firebase_url": "https://groupe-la-commerciale-71c45-default-rtdb.firebaseio.com",
+    "project_id": "groupe-la-commerciale-71c45",
+    "storage_bucket": "groupe-la-commerciale-71c45.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:924661031904:android:7918a3377b1c033588c185",
+        "android_client_info": {
+          "package_name": "com.glc.djidjole"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-2fmA9Z4-TggDw2lQqEK1ebCMM8TSfOU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:924661031904:android:6691d520efacdde688c185",
+        "android_client_info": {
+          "package_name": "com.glc.groupelacommerciale"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "924661031904-vqbuqpdb66f5eihfudefijrbnae4thf3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.glc.groupelacommerciale",
+            "certificate_hash": "cf0a6467c4bbef2b42b8c7690152275de6dcd2e9"
+          }
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-2fmA9Z4-TggDw2lQqEK1ebCMM8TSfOU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
