@@ -103,6 +103,9 @@ workflows:
       - name: Dépendances
         script: |
           flutter pub get
+      - name: Générer les icônes Android
+        script: |
+          dart run flutter_launcher_icons
       - name: Analyse Dart
         script: |
           set +e
@@ -224,6 +227,9 @@ workflows:
       - name: Dépendances
         script: |
           flutter pub get
+      - name: Générer les icônes Android
+        script: |
+          dart run flutter_launcher_icons
       - name: Analyse Dart
         script: |
           set +e
@@ -232,31 +238,44 @@ workflows:
           echo "ERROR_COUNT=$ERRS"
           if [ "${ERRS:-0}" -gt 0 ]; then grep "error •" analyze.log; exit 1; fi
           exit 0
-      - name: Signature Android (clé du Play Store)
+      - name: Signature Android (nouvelle clé d'importation Google Play)
         script: |
+          set -e
           python3 - <<'PY'
           from pathlib import Path
           import os
-          if not os.environ.get("CM_KEYSTORE_PATH"):
-              raise SystemExit("Keystore introuvable : ajoutez-le dans Codemagic (reference djidjole_keystore)")
-          for name in ("android/app/build.gradle.kts",):
-              f = Path(name)
-              t = f.read_text()
-              if "signingConfigs.create(\"cm\")" not in t:
-                  t += """
+          required = ["CM_KEYSTORE_PATH", "CM_KEYSTORE_PASSWORD", "CM_KEY_ALIAS", "CM_KEY_PASSWORD"]
+          missing = [name for name in required if not os.environ.get(name)]
+          if missing:
+              raise SystemExit("Configuration de signature Codemagic incomplète : " + ", ".join(missing) + ". Vérifie le keystore Android référencé djidjole_keystore.")
+          ks = Path(os.environ["CM_KEYSTORE_PATH"])
+          if not ks.is_file():
+              raise SystemExit("Keystore non trouvé dans Codemagic : " + str(ks))
+          f = Path("android/app/build.gradle.kts")
+          if not f.exists():
+              raise SystemExit("Fichier android/app/build.gradle.kts introuvable. Le projet Android n'a pas été généré comme prévu.")
+          t = f.read_text()
+          if "playUpload" not in t:
+              t += """
+
           android {
               signingConfigs {
-                  create("cm") {
-                      storeFile = file(System.getenv("CM_KEYSTORE_PATH"))
-                      storePassword = System.getenv("CM_KEYSTORE_PASSWORD")
-                      keyAlias = System.getenv("CM_KEY_ALIAS")
-                      keyPassword = System.getenv("CM_KEY_PASSWORD")
+                  create(\"playUpload\") {
+            storeFile = file(System.getenv(\"CM_KEYSTORE_PATH\"))
+            storePassword = System.getenv(\"CM_KEYSTORE_PASSWORD\")
+            keyAlias = System.getenv(\"CM_KEY_ALIAS\")
+            keyPassword = System.getenv(\"CM_KEY_PASSWORD\")
                   }
               }
-              buildTypes { getByName("release") { signingConfig = signingConfigs.getByName("cm") } }
+              buildTypes {
+                  getByName(\"release\") {
+            signingConfig = signingConfigs.getByName(\"playUpload\")
+                  }
+              }
           }
           """
-                  f.write_text(t)
+              f.write_text(t)
+          print("Signature release configuree avec le keystore Codemagic :", ks.name)
           PY
       - name: Compiler l'AAB
         script: |
